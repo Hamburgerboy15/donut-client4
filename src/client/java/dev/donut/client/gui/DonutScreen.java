@@ -56,7 +56,7 @@ public final class DonutScreen extends Screen {
     private static final int TEXT = 0xFFE7EAF2, MUTED = 0xFFC4C7D3, DIM = 0xFF959BAD;
     private static final int PANEL = 0xFF191B24, RAIL = 0xFF1C1F29, CARD = 0xFF252833;
     private static final int BORDER = 0xFF424655, FIELD = 0xFF15171E, BRAND = 0xFF7ACDF4;
-    private static final int LIME = 0xFFCBDC56, SAGE = 0xFFB0DE77;
+    private static final int SAGE = 0xFFB0DE77;
     private static final int CONTROL = 0xFF2A2E36, CONTROL_HOVER = 0xFF343945;
     private static final int CONTROL_TEXT = 0xFFF2F4F8, CONTROL_MUTED = 0xFFA8AEBA;
     private static final int COMBAT_TAB = 7;
@@ -229,7 +229,7 @@ public final class DonutScreen extends Screen {
         try {
             g.fill(0, 0, width, height, withOpacity(alpha(0, config.clickGuiStyle.backgroundDim)));
             if (config.clickGuiParticles) particles.render(g, width, height, originX, originY,
-                    W * scale, H * scale, 0xCBDC56, frameSeconds * config.clickGuiStyle.animationSpeed);
+                    W * scale, H * scale, config.accentColor, frameSeconds * config.clickGuiStyle.animationSpeed);
             g.pose().translate(originX, originY);
             g.pose().scale(scale, scale);
             drawFrame(g);
@@ -283,7 +283,7 @@ public final class DonutScreen extends Screen {
         outline(g, 0, 0, W, H, corner(18), chromeBorder());
         line(g, 1, 76, W - 1, 76, chromeBorder());
         line(g, 1, H - 38, W - 1, H - 38, chromeBorder());
-        round(g, 20, 21, 32, 32, 16, alpha(LIME, .12));
+        round(g, 20, 21, 32, 32, 16, alpha(accent(), .12));
         DonutLogo.draw(g, 22, 23, 28, config.clickGuiStyle.animationSpeed);
         text(g, font, "DONUT", 62, 21, BRAND);
         text(g, font, "MODULE CONTROL", 62, Math.max(41, 21 + s(20)), DIM);
@@ -294,14 +294,14 @@ public final class DonutScreen extends Screen {
         for (int i = 0; i < labels.length; i++) {
             int x = 12 + navX + i * navW, target = destinations[i];
             double h = animate("topNav" + i, current == i || inside(x, 17, navW - 4, 42) ? 1 : 0);
-            round(g, x, 17, navW - 4, 42, 9, alpha(LIME, h * .09));
+            round(g, x, 17, navW - 4, 42, 9, alpha(accent(), h * .09));
             text(g, font, labels[i], x + (navW - 4 - WorkspacePaint.width(font, labels[i])) / 2, 30,
                     current == i ? TEXT : MUTED);
             String id = i == 0 ? "workspaceModules" : i == 1 ? "tab6" : "tab2";
             hit(id, x, 17, navW - 4, 42, () -> switchTab(target));
         }
         tabIndicator = ease(tabIndicator, current, 18);
-        round(g, (float) (12 + navX + tabIndicator * navW + 20), 60, navW - 44, 2, 2, LIME);
+        round(g, (float) (12 + navX + tabIndicator * navW + 20), 60, navW - 44, 2, 2, accent());
         text(g, font, "x", W - 40, 29, MUTED);
         hit("close", W - 44, 24, 22, 26, this::onClose);
     }
@@ -347,8 +347,8 @@ public final class DonutScreen extends Screen {
     private void category(GuiGraphics g, String label, int y, int target) {
         boolean chosen = tab == target;
         double hover = animate("category" + target, chosen || inside(18, y, railW - 12, 38) ? 1 : 0);
-        round(g, 18, y, railW - 12, 38, 8, alpha(LIME, hover * .08));
-        if (chosen) round(g, 18, y + 10, 3, 18, 2, LIME);
+        round(g, 18, y, railW - 12, 38, 8, alpha(accent(), hover * .08));
+        if (chosen) round(g, 18, y + 10, 3, 18, 2, accent());
         int tint = chosen ? alpha(config.accentColor, 1) : 0xFF7A848C;
         if (target == 5) outline(g, 32, y + 13, 11, 11, 3, MUTED);
         else if (target == 0) camera(g, 30, y + 9, tint);
@@ -397,7 +397,7 @@ public final class DonutScreen extends Screen {
     private void drawWorkspaceHeader(GuiGraphics g) {
         surface(g, bodyX + 4, 92, bodyW - 8, 110, corner(10), 0xFF252837, 0.78f);
         outline(g, bodyX + 4, 92, bodyW - 8, 110, corner(10), config.clickGuiStyle.liquidGlass ? 0x35FFF2D6 : 0xFF55492C);
-        text(g, font, "YOUR MODULE DESK", bodyX + 20, 107, LIME);
+        text(g, font, "YOUR MODULE DESK", bodyX + 20, 107, accent());
         WorkspacePaint.title(g, font, categoryTitle(), bodyX + 20, 130, TEXT);
         text(g, font, "Hover to explore. Select to configure.", bodyX + 20, 160, MUTED);
         DonutLogo.draw(g, bodyX + bodyW - 108, 95, 100, config.clickGuiStyle.animationSpeed);
@@ -452,14 +452,14 @@ public final class DonutScreen extends Screen {
         if (hovered) hoveredModule = index;
         double hover = animate("tile" + index, hovered || selectedModule == index ? 1 : 0);
         surface(g, x, y, w, 78, corner(11), alpha(config.clickGuiStyle.cardsColor, config.clickGuiStyle.cardsOpacity), 0.86f);
-        round(g, x, y, w, 78, corner(11), alpha(LIME, hover * .055));
-        outline(g, x, y, w, 78, corner(11), selectedModule == index ? LIME : chromeBorder());
-        if (enabled(index)) round(g, x + 1, y + 16, 2, 46, 2, LIME);
+        round(g, x, y, w, 78, corner(11), alpha(accent(), hover * .055));
+        outline(g, x, y, w, 78, corner(11), selectedModule == index ? accent() : chromeBorder());
+        if (enabled(index)) round(g, x + 1, y + 16, 2, 46, 2, accent());
         text(g, font, ellipsize(name(index), w - 70), x + 14, y + 16, TEXT);
         text(g, font, index == 3 ? "ACTION" : enabled(index) ? "ACTIVE" : "INACTIVE", x + 14, y + 46,
                 enabled(index) ? SAGE : DIM);
         hit("module" + index, x, y, w - 48, 78, () -> selectModule(index), () -> selectModule(index));
-        if (index == 3) text(g, font, "+", x + w - 27, y + 29, LIME);
+        if (index == 3) text(g, font, "+", x + w - 27, y + 29, accent());
         else {
             double on = animate("tileEnabled" + index, enabled(index) ? 1 : 0);
             round(g, x + w - 39, y + 25, 30, 17, 9, on > .5 ? SAGE : 0xFF594535);
@@ -536,6 +536,8 @@ public final class DonutScreen extends Screen {
         } finally { popOpacity(opacity); }
     }
 
+    private int accent() { return 0xFF000000 | (config.accentColor & 0xFFFFFF); }
+
     private int s(float size) { return Math.round(size * fontScale); }
 
     private float corner(float size) { return (float) (size * config.clickGuiStyle.rounding / 10); }
@@ -544,6 +546,10 @@ public final class DonutScreen extends Screen {
         if (enabledOnly && !enabled(index)) return false;
         if ((tab == 0 || tab == 3 || tab == 4 || tab == COMBAT_TAB) && tab != moduleCategoryTab(index)) return false;
         if (tab == 1 && !favorite(index)) return false;
+        String needle = query.toLowerCase(Locale.ROOT).trim();
+        if (needle.isEmpty()) return true;
+        if (name(index).toLowerCase(Locale.ROOT).contains(needle)) return true;
+        if (moduleCategory(index).toLowerCase(Locale.ROOT).contains(needle)) return true;
         String words = switch (index) {
             case 2 -> "freecam free camera fly perspective spectator";
             case 4 -> "base finder basefinder chunk finder chunkfinder geode amethyst activity kelp cave vines bamboo cocoa bee nest";
@@ -566,7 +572,7 @@ public final class DonutScreen extends Screen {
             case ModuleKeybinds.TIME_CHANGER -> "time changer timechanger time-changer day night sunrise noon sunset midnight sky";
             default -> "autobuilder auto builder schematic litematic building materials navigation";
         };
-        return words.contains(query.toLowerCase(Locale.ROOT).trim());
+        return words.contains(needle);
     }
 
     private void drawModuleSettings(GuiGraphics g, int index) {
@@ -672,6 +678,10 @@ public final class DonutScreen extends Screen {
         smallText(g, font, "Choose an element to edit it.", detailX + pad, 88 + pad + s(34), CONTROL_MUTED);
         smallText(g, font, "HUD ELEMENTS", 16 + pad, 88 + pad, CONTROL_MUTED);
         int cardW = previewW - pad * 2, y = 88 + s(64);
+        hudCard(g, "hudCardStatus", "Status card", "Watermark, FPS, and coordinates", 16 + pad, y, cardW);
+        y += s(100);
+        hudCard(g, "hudCardArray", "Array list", "Enabled modules, stacked by name width", 16 + pad, y, cardW);
+        y += s(100);
         int[] modules = {7, 9};
         for (int module : modules) {
             surface(g, 16 + pad, y, cardW, s(84), s(10), 0xFF182230, 0.84f);
@@ -690,6 +700,16 @@ public final class DonutScreen extends Screen {
         settingsCursor = detailTop - (int) detailScroll;
         section(g, "General settings", 0);
         settingToggle(g, "hud", "Array list", 0, () -> config.showHud, () -> config.showHud = !config.showHud);
+        settingToggle(g, "hudWatermark", "Watermark", 0, () -> config.hud.showWatermark, () -> config.hud.showWatermark = !config.hud.showWatermark);
+        settingToggle(g, "hudFps", "FPS", 0, () -> config.hud.showFps, () -> config.hud.showFps = !config.hud.showFps);
+        settingToggle(g, "hudCoords", "Coordinates", 0, () -> config.hud.showCoords, () -> config.hud.showCoords = !config.hud.showCoords);
+        slider(g, "hudScale", "HUD scale", 0, () -> config.hud.scale, value -> config.hud.scale = value,
+                dev.donut.client.config.HudSettings.MIN_SCALE, dev.donut.client.config.HudSettings.MAX_SCALE, .05, "x");
+        button(g, "hudMoveWidgets", "Edit HUD positions", rowX, settingsCursor, rowW, s(34), () -> {
+            flush(); minecraft.setScreen(new HudLayoutEditorScreen(this, config, save));
+        });
+        settingsCursor += s(48);
+        help(g, "Drag the status card and array list, or nudge them with the arrow keys.");
         section(g, "Progress bar", 0);
         settingToggle(g, "hudProgress", "Show progress bar", 0, () -> config.progressBar.enabled, () -> config.progressBar.enabled = !config.progressBar.enabled);
         button(g, "hudMoveOverlay", "Edit position & size", rowX, settingsCursor, rowW, s(34), () -> {
@@ -700,6 +720,13 @@ public final class DonutScreen extends Screen {
         detailContentHeight = settingsCursor + s(20) - detailTop + (int) detailScroll;
         endRegion(g);
         drawDetailScrollbar(g);
+    }
+
+    private void hudCard(GuiGraphics g, String id, String title, String subtitle, int x, int y, int w) {
+        surface(g, x, y, w, s(84), s(10), 0xFF182230, 0.84f);
+        text(g, font, title, x + s(20), y + s(16), CONTROL_TEXT);
+        text(g, font, ellipsize(subtitle, w - s(40)), x + s(20), y + s(45), CONTROL_MUTED);
+        hit(id, x, y, w, s(84), () -> { detailScroll = detailScrollTarget = 0; });
     }
 
     private void surface(GuiGraphics g, float x, float y, float w, float h, float radius, int tint, float frost) {
