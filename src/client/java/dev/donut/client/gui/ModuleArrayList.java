@@ -29,11 +29,55 @@ public final class ModuleArrayList {
         rows = List.of();
     }
 
+    public static HudLayout.Box layout(int screenW, int screenH, Font font, ClientConfig config) {
+        double scale = config.hud == null ? 1 : config.hud.scale;
+        int width = HudLayout.scaled(Math.max(108, UiPaint.width(font, "Amethyst Scanner") + 24), scale);
+        int height = HudLayout.scaled(78, scale);
+        int margin = HudLayout.scaled(8, scale);
+        double nx = config.hud == null ? 1 : config.hud.arrayListX;
+        double ny = config.hud == null ? 0 : config.hud.arrayListY;
+        HudLayout.Box inner = HudLayout.place(
+                Math.max(1, screenW - margin * 2), Math.max(1, screenH - margin * 2),
+                width, height, nx, ny);
+        return new HudLayout.Box(inner.x() + margin, inner.y() + margin, inner.width(), inner.height());
+    }
+
+    public static void moveTo(ClientConfig config, int screenW, int screenH, Font font, double left, double top) {
+        HudLayout.Box bounds = layout(screenW, screenH, font, config);
+        double scale = config.hud == null ? 1 : config.hud.scale;
+        int margin = HudLayout.scaled(8, scale);
+        double[] normalized = HudLayout.normalize(
+                Math.max(1, screenW - margin * 2), Math.max(1, screenH - margin * 2),
+                bounds.width(), bounds.height(), left - margin, top - margin);
+        config.hud.arrayListX = normalized[0];
+        config.hud.arrayListY = normalized[1];
+    }
+
+    public static void renderPreview(GuiGraphics g, Font font, ClientConfig config) {
+        HudLayout.Box bounds = layout(g.guiWidth(), g.guiHeight(), font, config);
+        double scale = config.hud == null ? 1 : config.hud.scale;
+        g.pose().pushMatrix();
+        try {
+            g.pose().translate(bounds.x(), bounds.y());
+            g.pose().scale((float) scale, (float) scale);
+            int width = Math.max(1, Math.round(bounds.width() / (float) scale));
+            int height = Math.max(1, Math.round(bounds.height() / (float) scale));
+            UiPaint.round(g, 0, 0, width, height, 8, 0xCC16181D);
+            UiPaint.outline(g, 0, 0, width, height, 8, 0x33FFFFFF);
+            UiPaint.text(g, font, "Array list", 10, 10, 0xFFF4F7FB);
+            UiPaint.text(g, font, config.showHud ? "Visible in game" : "Hidden in game", 10, 28, 0xFFC5CDD8);
+            UiPaint.text(g, font, "Drag to place", 10, 46, 0xFF9AA3B2);
+        } finally {
+            g.pose().popMatrix();
+        }
+    }
+
     public static void render(GuiGraphics g, Font font, int ignored, ClientConfig config, boolean freecamActive) {
         if (!config.showHud) { reset(); return; }
         Minecraft client = Minecraft.getInstance();
         float guiScale = client.getWindow().getGuiScale();
-        float s = (float) (Math.round(Math.clamp(client.getWindow().getHeight() / 1080.0 * config.clickGuiStyle.scale, .6, 3.5) * 20) / 20.0);
+        double hudScale = config.hud == null ? 1 : config.hud.scale;
+        float s = (float) (Math.round(Math.clamp(client.getWindow().getHeight() / 1080.0 * config.clickGuiStyle.scale * hudScale, .6, 3.5) * 20) / 20.0);
         long now = System.nanoTime();
         float dt = lastFrame == 0 ? 1f / 60 : Math.clamp((now - lastFrame) / 1_000_000_000f, 0, .1f);
         lastFrame = now;
@@ -58,8 +102,21 @@ public final class ModuleArrayList {
             }
             ordered.sort(Comparator.comparingDouble((Row row) -> -row.nameWidth).thenComparing(Row::name));
             rows = List.copyOf(ordered);
-            float right = client.getWindow().getWidth() - Math.round(10 * s), y = Math.round(10 * s);
             float fullHeight = 18 * s, radius = 6 * s;
+            float listWidth = 12 * s, listHeight = 0;
+            for (Row row : ordered) {
+                float open = row.animation * row.animation * (3 - 2 * row.animation);
+                listWidth = Math.max(listWidth, Math.round(12 * s + row.nameWidth));
+                listHeight += fullHeight * open;
+            }
+            int margin = Math.round(10 * s);
+            double nx = config.hud == null ? 1 : config.hud.arrayListX;
+            double ny = config.hud == null ? 0 : config.hud.arrayListY;
+            HudLayout.Box placed = HudLayout.place(
+                    Math.max(1, client.getWindow().getWidth() - margin * 2),
+                    Math.max(1, client.getWindow().getHeight() - margin * 2),
+                    Math.max(1, Math.round(listWidth)), Math.max(1, Math.round(listHeight)), nx, ny);
+            float right = placed.right() + margin, y = placed.y() + margin;
             List<Step> steps = new ArrayList<>();
             for (Row row : ordered) {
                 float open = row.animation * row.animation * (3 - 2 * row.animation);

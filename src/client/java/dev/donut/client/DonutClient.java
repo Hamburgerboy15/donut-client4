@@ -264,12 +264,17 @@ public final class DonutClient implements ClientModInitializer {
 
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MOD_ID, "status"), (graphics, delta) -> {
             Minecraft client = Minecraft.getInstance();
-            if (!config.showHud || client.player == null || client.screen != null || client.options.hideGui) {
+            if (client.player == null || client.screen != null || client.options.hideGui) {
                 ModuleArrayList.reset();
                 return;
             }
-            ModuleArrayList.render(graphics, client.font, client.getWindow().getGuiScaledWidth(), config, freecam.isActive());
-            AutoBuilderHud.render(graphics, client.font, client.getWindow().getGuiScaledHeight(), config);
+            if (config.showHud) {
+                ModuleArrayList.render(graphics, client.font, client.getWindow().getGuiScaledWidth(), config, freecam.isActive());
+                AutoBuilderHud.render(graphics, client.font, client.getWindow().getGuiScaledHeight(), config);
+            } else {
+                ModuleArrayList.reset();
+            }
+            dev.donut.client.gui.StatusHud.render(graphics, client.font, config);
         });
 
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MOD_ID, "progress_bar"), (graphics, delta) -> {

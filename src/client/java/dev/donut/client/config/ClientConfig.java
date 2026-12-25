@@ -24,6 +24,7 @@ public final class ClientConfig {
     public HotbarSettings hotbar = new HotbarSettings();
     public int accentColor = 0x56DCCB;
     public ClickGuiStyle clickGuiStyle = new ClickGuiStyle();
+    public HudSettings hud = new HudSettings();
     public boolean clickGuiParticles = true;
     public boolean showHud = true;
 
@@ -52,6 +53,7 @@ public final class ClientConfig {
         hotbar = snapshot.hotbar;
         accentColor = snapshot.accentColor;
         clickGuiStyle = snapshot.clickGuiStyle;
+        hud = snapshot.hud == null ? new HudSettings() : snapshot.hud;
         clickGuiParticles = snapshot.clickGuiParticles;
         showHud = snapshot.showHud;
     }
@@ -59,6 +61,8 @@ public final class ClientConfig {
     public void sanitize() {
         if (clickGuiStyle == null) clickGuiStyle = new ClickGuiStyle();
         clickGuiStyle.sanitize();
+        if (hud == null) hud = new HudSettings();
+        hud.sanitize();
         if (freecam == null) freecam = new FreecamSettings();
         if (autoBuilder == null) autoBuilder = new AutoBuilderSettings();
         if (chunkFinder == null) chunkFinder = new ChunkFinderSettings();
@@ -97,5 +101,6 @@ public final class ClientConfig {
         progressBar.sanitize();
         hotbar.sanitize();
         accentColor &= 0xFFFFFF;
+        hud.sanitize();
     }
 }
